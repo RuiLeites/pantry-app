@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Despensa & Refeições</title>
+  <style>
+    :root {
+      --bg: #f6f7f4;
+      --surface: #ffffff;
+      --text: #1f2421;
+      --muted: #646e68;
+      --border: #e2e6e1;
+      --accent: #2f5d50;
+      --accent-hover: #244a40;
+      --accent-soft: #e8f0ed;
+      --danger: #b9382c;
+      --danger-soft: #fbeae8;
+      --warn: #b7791f;
+      --warn-soft: #fef5e7;
+      --ok: #276749;
+      --ok-soft: #e6f4ec;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 60px;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 14px 18px 0;
+    }
+    .header-top {
+      max-width: 1080px;
+      margin: 0 auto 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { font-size: 1.15rem; font-weight: 700; color: var(--accent); letter-spacing: -0.02em; }
+    .brand span { font-weight: 400; color: var(--muted); font-size: 0.85rem; margin-left: 6px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    nav.tabs {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    nav.tabs button {
+      background: none;
+      border: none;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2.5px solid transparent;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    nav.tabs button.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    main {
+      max-width: 1080px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .pill-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: #f0f2ef; }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-danger { color: var(--danger); border-color: #f0c9c5; background: var(--danger-soft); }
+    .btn-sm { padding: 4px 10px; font-size: 0.8rem; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .badge-ok { background: var(--ok-soft); color: var(--ok); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-neutral { background: #eef0ed; color: var(--muted); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .table-wrap { overflow-x: auto; }
+
+    .qty-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .qty-ctrl button {
+      width: 26px; height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+
+    .recipe-card h3 { font-size: 1.02rem; margin-bottom: 4px; }
+    .recipe-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+    .macro-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--accent-soft);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      margin-bottom: 10px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .macro-note { font-size: 0.73rem; color: var(--muted); margin: -6px 0 10px; font-style: italic; }
+    .ing-list { list-style: none; font-size: 0.86rem; margin-bottom: 12px; }
+    .ing-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .ing-missing { color: var(--danger); font-weight: 600; }
+
+    .aisle-section { margin-bottom: 18px; }
+    .aisle-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 8px;
+      padding-bottom: 4px;
+      border-bottom: 2px solid var(--accent-soft);
+    }
+    .shop-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 6px;
+    }
+    .shop-item label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      flex: 1;
+    }
+    .shop-item.checked span.item-name { text-decoration: line-through; color: var(--muted); }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 24, 20, 0.45);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+    }
+    .modal h2 { font-size: 1.1rem; margin-bottom: 12px; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label.field-label { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+    input, select, textarea {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--text);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">Despensa & Refeições <span>Google Sheets Sync</span></div>
+    <div class="header-actions">
+      <span id="syncStatusBadge" class="badge badge-neutral">Local</span>
+      <button class="btn btn-sm" onclick="syncFromSheet()">↻ Sincronizar</button>
+      <div id="expiryBanner"></div>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button class="active" data-tab="stock">Despensa</button>
+    <button data-tab="recipes">Receitas & Bimby</button>
+    <button data-tab="shopping">Planeador & Compras</button>
+    <button data-tab="settings">Configurações</button>
+  </nav>
+</header>
+
+<main>
+  <!-- TAB 1: STOCK -->
+  <section id="tab-stock" class="tab-panel active">
+    <div class="toolbar">
+      <div class="pill-group" id="stockFilters">
+        <button class="pill active" data-filter="all">Todos</button>
+        <button class="pill" data-filter="expiring">A expirar / Expirados</button>
+        <button class="pill" data-filter="low">Stock baixo</button>
+      </div>
+      <button class="btn btn-primary" onclick="openItemModal()">+ Novo Item</button>
+    </div>
+
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Item</th>
+            <th>Corredor</th>
+            <th>Quantidade</th>
+            <th>Validade</th>
+            <th>Macros (ref.)</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="stockTableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 2: RECIPES -->
+  <section id="tab-recipes" class="tab-panel">
+    <div class="toolbar">
+      <div class="pill-group" id="recipeFilters">
+        <button class="pill active" data-rfilter="all">Todas</button>
+        <button class="pill" data-rfilter="ready">Prontas a fazer</button>
+        <button class="pill" data-rfilter="missing1">Falta 1 ingrediente</button>
+        <button class="pill" data-rfilter="incomplete">Incompletas</button>
+      </div>
+      <span style="font-size:0.78rem;color:var(--muted);">* Calorias e macros são médias estimadas</span>
+    </div>
+    <div class="grid-2" id="recipesGrid"></div>
+  </section>
+
+  <!-- TAB 3: SHOPPING -->
+  <section id="tab-shopping" class="tab-panel">
+    <div class="card">
+      <h3 style="font-size:0.95rem;margin-bottom:10px;">Planeador de Refeições</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+        <select id="planRecipeSelect" style="flex:1;min-width:180px;"></select>
+        <select id="planMultSelect">
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+          <option value="3">3×</option>
+          <option value="4">4×</option>
+        </select>
+        <button class="btn btn-primary" onclick="addPlanEntry()">Adicionar ao plano</button>
+      </div>
+      <div id="planList" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar" style="margin-bottom:10px;">
+        <h3 style="font-size:0.95rem;">Lista de Compras por Corredor</h3>
+        <button class="btn btn-primary" onclick="restockFromCart()">✓ Reabastecer carrinho → Despensa</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+        <input id="manualItemName" placeholder="Adicionar item extra..." style="flex:1;min-width:160px;" />
+        <input id="manualItemQty" type="number" step="any" placeholder="Qtd" style="width:80px;" />
+        <select id="manualItemAisle"></select>
+        <button class="btn" onclick="addManualShopItem()">+ Extra</button>
+      </div>
+      <div id="shoppingListContainer"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: SETTINGS -->
+  <section id="tab-settings" class="tab-panel">
+    <div class="card">
+      <h3 style="font-size:1rem;margin-bottom:8px;">Google Sheets (Apps Script URL)</h3>
+      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:10px;">
+        Já está pré-configurado com o teu URL da App Web. Podes alterá-lo aqui a qualquer momento.
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <input id="gasUrlInput" placeholder="https://script.google.com/macros/s/..." style="flex:1;min-width:240px;" />
+        <button class="btn btn-primary" onclick="saveGasUrl()">Guardar & Sincronizar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:1rem;margin-bottom:8px;">Backup & Dados Locais</h3>
+      <p style="font-size:0.86rem;color:var(--muted);margin-bottom:12px;">
+        Cópia offline guardada no <code>localStorage</code> do browser. Podes exportar/importar em JSON a qualquer momento.
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" onclick="exportBackup()">Exportar Backup (JSON)</button>
+        <label class="btn" style="cursor:pointer;">
+          Importar Backup
+          <input type="file" accept=".json" onchange="importBackup(event)" style="display:none;" />
+        </label>
+        <button class="btn btn-danger" onclick="resetDemoData()">Repor dados de teste</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL: ADD / EDIT STOCK ITEM -->
+<div id="itemModal" class="modal-backdrop">
+  <div class="modal">
+    <h2 id="itemModalTitle">Novo Item na Despensa</h2>
+    <input type="hidden" id="itemIdField" />
+    <div class="form-grid">
+      <div class="form-group full">
+        <label class="field-label">Nome</label>
+        <input id="itemName" />
+      </div>
+      <div class="form-group">
+        <label class="field-label">Corredor</label>
+        <select id="itemAisle"></select>
+      </div>
+      <div class="form-group">
+        <label class="field-label">Unidade</label>
+        <select id="itemUnit">
+          <option value="g">g</option>
+          <option value="ml">ml</option>
+          <option value="un">un</option>
+          <option value="latas">latas</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="field-label">Quantidade atual</label>
+        <input id="itemQty" type="number" step="any" />
+      </div>
+      <div class="form-group">
+        <label class="field-label">Stock mínimo</label>
+        <input id="itemMin" type="number" step="any" />
+      </div>
+      <div class="form-group">
+        <label class="field-label">Tamanho emb. (opcional)</label>
+        <input id="itemPack" type="number" step="any" placeholder="Ex: 500" />
+      </div>
+      <div class="form-group">
+        <label class="field-label">Data de validade</label>
+        <input id="itemExpiry" type="date" />
+      </div>
+      <div class="form-group">
+        <label class="field-label">Kcal (por 100g/ml ou 1 un/lata)</label>
+        <input id="itemKcal" type="number" step="any" placeholder="Ex: 350" />
+      </div>
+      <div class="form-group">
+        <label class="field-label">Proteína (g)</label>
+        <input id="itemP" type="number" step="any" placeholder="Ex: 12" />
+      </div>
+      <div class="form-group">
+        <label class="field-label">Hidratos (g)</label>
+        <input id="itemC" type="number" step="any" placeholder="Ex: 70" />
+      </div>
+      <div class="form-group">
+        <label class="field-label">Gordura (g)</label>
+        <input id="itemF" type="number" step="any" placeholder="Ex: 2" />
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('itemModal')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveStockItem()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: COOK & SUBSTITUTE -->
+<div id="cookModal" class="modal-backdrop">
+  <div class="modal">
+    <h2 id="cookModalTitle">Cozinhar / Substituir Ingredientes</h2>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label class="field-label">Multiplicador de doses</label>
+      <select id="cookMultSelect" onchange="renderCookModalRows()">
+        <option value="0.5">0.5× (meia receita)</option>
+        <option value="1" selected>1× (receita normal)</option>
+        <option value="2">2× (dobro)</option>
+        <option value="3">3×</option>
+      </select>
+    </div>
+    <div id="cookMacroPreview" class="macro-bar"></div>
+    <p class="macro-note">* Valores médios estimados — podem variar conforme o corte, marca ou preparação.</p>
+    <div id="cookIngRows"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('cookModal')">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmCook()">Confirmar e abater stock</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const DEFAULT_GAS_URL = "";
+
+  const AISLES = [
+    "Frutaria",
+    "Talho & Peixaria",
+    "Laticínios & Frios",
+    "Congelados",
+    "Mercearia & Despensa"
+  ];
+
+  const DEFAULT_DATA = {
+    gasUrl: DEFAULT_GAS_URL,
+    stock: [
+      { id: "arroz_agulha", name: "Arroz agulha", aisle: "Mercearia & Despensa", qty: 1000, unit: "g", min: 300, pack: 1000, expiry: "", macros: { kcal: 355, p: 7, c: 79, f: 0.7 } },
+      { id: "massa_penne", name: "Massa penne", aisle: "Mercearia & Despensa", qty: 900, unit: "g", min: 300, pack: 500, expiry: "", macros: { kcal: 355, p: 12, c: 72, f: 1.5 } },
+      { id: "aveia", name: "Aveia em flocos", aisle: "Mercearia & Despensa", qty: 950, unit: "g", min: 250, pack: 500, expiry: "", macros: { kcal: 370, p: 13, c: 60, f: 7 } },
+      { id: "atum", name: "Atum natural", aisle: "Mercearia & Despensa", qty: 8, unit: "latas", min: 4, pack: 3, expiry: "", macros: { kcal: 95, p: 22, c: 0, f: 0.8 } },
+      { id: "iogurte_grego", name: "Iogurte grego natural", aisle: "Laticínios & Frios", qty: 800, unit: "g", min: 400, pack: 1000, expiry: addDaysISO(2), macros: { kcal: 95, p: 9, c: 3.5, f: 5 } },
+      { id: "polpa_tomate", name: "Polpa de tomate", aisle: "Mercearia & Despensa", qty: 420, unit: "g", min: 210, pack: 210, expiry: "", macros: { kcal: 30, p: 1.5, c: 5.5, f: 0.2 } },
+      { id: "frango", name: "Peito de frango", aisle: "Talho & Peixaria", qty: 0, unit: "g", min: 400, pack: 500, expiry: "", macros: { kcal: 120, p: 23, c: 0, f: 2.5 } }
+    ],
+    recipes: [
+      {
+        code: "R1",
+        name: "Massa Penne c/ Atum e Tomate",
+        type: "Normal",
+        doses: 1,
+        notes: "Simples e rápida.",
+        ingredients: [
+          { itemId: "massa_penne", qty: 100 },
+          { itemId: "atum", qty: 2 },
+          { itemId: "polpa_tomate", qty: 210 }
+        ]
+      },
+      {
+        code: "R2",
+        name: "Taça de Aveia e Iogurte Grego",
+        type: "Normal",
+        doses: 1,
+        notes: "Pequeno-almoço / lanche.",
+        ingredients: [
+          { itemId: "aveia", qty: 50 },
+          { itemId: "iogurte_grego", qty: 200 }
+        ]
+      },
+      {
+        code: "B1",
+        name: "Arroz de Atum c/ Tomate (Bimby)",
+        type: "Bimby TM6",
+        doses: 2,
+        notes: "Arroz no cesto; envolver atum no fim.",
+        ingredients: [
+          { itemId: "arroz_agulha", qty: 160 },
+          { itemId: "atum", qty: 2 },
+          { itemId: "polpa_tomate", qty: 210 }
+        ]
+      },
+      {
+        code: "B2",
+        name: "Frango c/ Arroz e Tomate (Bimby)",
+        type: "Bimby TM6",
+        doses: 2,
+        notes: "Frango em cubos na varoma ou copo.",
+        ingredients: [
+          { itemId: "frango", qty: 400 },
+          { itemId: "arroz_agulha", qty: 160 },
+          { itemId: "polpa_tomate", qty: 210 }
+        ]
+      }
+    ],
+    plan: [
+      { code: "R1", mult: 2, done: false },
+      { code: "B1", mult: 1, done: false }
+    ],
+    manualShop: [],
+    checkedShopIds: []
+  };
+
+  function addDaysISO(days) {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    return d.toISOString().split("T")[0];
+  }
+
+  let state = loadState();
+  let stockFilter = "all";
+  let recipeFilter = "all";
+  let activeCookRecipe = null;
+  let cookSubstitutions = [];
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem("despensa_app_v3");
+      const parsed = saved ? JSON.parse(saved) : structuredClone(DEFAULT_DATA);
+      if (!parsed.gasUrl) parsed.gasUrl = DEFAULT_GAS_URL;
+      return parsed;
+    } catch {
+      return structuredClone(DEFAULT_DATA);
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem("despensa_app_v3", JSON.stringify(state));
+  }
+
+  function setSyncBadge(text, cls = "badge-neutral") {
+    const el = document.getElementById("syncStatusBadge");
+    el.textContent = text;
+    el.className = `badge ${cls}`;
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  /* ==================== GOOGLE SHEETS SYNC ==================== */
+
+  async function syncFromSheet() {
+    const url = (state.gasUrl || "").trim();
+    if (!url) {
+      setSyncBadge("Sem URL", "badge-neutral");
+      return;
+    }
+    setSyncBadge("A sincronizar...", "badge-warn");
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data.status === "ok") {
+        if (Array.isArray(data.stock) && data.stock.length > 0) state.stock = data.stock;
+        if (Array.isArray(data.recipes) && data.recipes.length > 0) state.recipes = data.recipes;
+        if (Array.isArray(data.plan)) state.plan = data.plan;
+        saveState();
+        renderAll();
+        setSyncBadge("Sincronizado ✓", "badge-ok");
+        showToast("Dados atualizados do Google Sheets!");
+      } else {
+        throw new Error(data.message || "Erro na resposta");
+      }
+    } catch (err) {
+      console.error(err);
+      setSyncBadge("Offline / Erro", "badge-danger");
+      showToast("Não foi possível ligar ao Google Sheets.");
+    }
+  }
+
+  async function postToSheet(payload) {
+    const url = (state.gasUrl || "").trim();
+    if (!url) return;
+    setSyncBadge("A guardar...", "badge-warn");
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.status === "ok") {
+        if (Array.isArray(data.stock)) state.stock = data.stock;
+        if (Array.isArray(data.plan)) state.plan = data.plan;
+        saveState();
+        renderAll();
+        setSyncBadge("Sincronizado ✓", "badge-ok");
+      } else {
+        throw new Error(data.message || "Erro ao gravar");
+      }
+    } catch (err) {
+      console.error(err);
+      setSyncBadge("Erro Sync", "badge-danger");
+      showToast("Alterado localmente; erro ao enviar para o Sheets.");
+    }
+  }
+
+  /* ==================== HELPERS ==================== */
+
+  function getItem(id) {
+    return state.stock.find(i => i.id === id);
+  }
+
+  function calcItemMacros(item, qty) {
+    if (!item || !item.macros) return { kcal: 0, p: 0, c: 0, f: 0 };
+    const factor = (item.unit === "g" || item.unit === "ml") ? qty / 100 : qty;
+    return {
+      kcal: item.macros.kcal * factor,
+      p: item.macros.p * factor,
+      c: item.macros.c * factor,
+      f: item.macros.f * factor
+    };
+  }
+
+  function calcRecipeMacros(recipe, mult = 1, customIngs = null) {
+    const list = customIngs || recipe.ingredients;
+    const total = { kcal: 0, p: 0, c: 0, f: 0 };
+    list.forEach(ing => {
+      const item = getItem(ing.itemId);
+      const m = calcItemMacros(item, ing.qty * mult);
+      total.kcal += m.kcal;
+      total.p += m.p;
+      total.c += m.c;
+      total.f += m.f;
+    });
+    const doses = recipe.doses * mult;
+    return {
+      kcal: Math.round(total.kcal / doses),
+      p: Math.round(total.p / doses),
+      c: Math.round(total.c / doses),
+      f: Math.round(total.f / doses)
+    };
+  }
+
+  function getExpiryStatus(expiry) {
+    if (!expiry) return { status: "none", label: "—", cls: "" };
+    const today = new Date(); today.setHours(0,0,0,0);
+    const exp = new Date(expiry + "T00:00:00");
+    const diff = Math.round((exp - today) / (1000 * 60 * 60 * 24));
+    if (diff < 0) return { status: "expired", label: `Expirado (${expiry})`, cls: "badge-danger" };
+    if (diff <= 3) return { status: "soon", label: diff === 0 ? "Expira hoje" : `Em ${diff}d`, cls: "badge-warn" };
+    return { status: "ok", label: expiry, cls: "badge-ok" };
+  }
+
+  function renderAll() {
+    renderStock();
+    renderRecipes();
+    renderShopping();
+    renderExpiryBanner();
+    document.getElementById("gasUrlInput").value = state.gasUrl || "";
+  }
+
+  function renderExpiryBanner() {
+    let alerts = 0;
+    state.stock.forEach(i => {
+      const st = getExpiryStatus(i.expiry).status;
+      if (st === "expired" || st === "soon") alerts++;
+    });
+    document.getElementById("expiryBanner").innerHTML = alerts > 0
+      ? `<span class="badge badge-warn">⚠ ${alerts} a expirar</span>`
+      : "";
+  }
+
+  function renderStock() {
+    const tbody = document.getElementById("stockTableBody");
+    const filtered = state.stock.filter(i => {
+      const expSt = getExpiryStatus(i.expiry).status;
+      if (stockFilter === "expiring") return expSt === "expired" || expSt === "soon";
+      if (stockFilter === "low") return i.qty <= i.min;
+      return true;
+    });
+
+    tbody.innerHTML = filtered.map(i => {
+      const exp = getExpiryStatus(i.expiry);
+      const isLow = i.qty <= i.min;
+      const mText = i.macros
+        ? `${i.macros.kcal} kcal · P:${i.macros.p}g H:${i.macros.c}g G:${i.macros.f}g`
+        : "—";
+      const refLabel = (i.unit === "g" || i.unit === "ml") ? `100${i.unit}` : `1 ${i.unit}`;
+      return `
+        <tr>
+          <td>
+            <strong>${i.name}</strong>
+            ${isLow ? `<br><span class="badge badge-danger">Stock baixo (mín: ${i.min})</span>` : ""}
+          </td>
+          <td><span class="badge badge-neutral">${i.aisle}</span></td>
+          <td>
+            <div class="qty-ctrl">
+              <button onclick="adjustStock('${i.id}', -${i.unit === 'g' || i.unit === 'ml' ? 50 : 1})">-</button>
+              <span style="min-width:65px;text-align:center;font-weight:600;">${i.qty} ${i.unit}</span>
+              <button onclick="adjustStock('${i.id}', ${i.unit === 'g' || i.unit === 'ml' ? 50 : 1})">+</button>
+            </div>
+          </td>
+          <td>${exp.cls ? `<span class="badge ${exp.cls}">${exp.label}</span>` : "—"}</td>
+          <td style="font-size:0.78rem;color:var(--muted);">${mText}<br><small>/${refLabel}</small></td>
+          <td style="text-align:right;white-space:nowrap;">
+            <button class="btn btn-sm" onclick="openItemModal('${i.id}')">Editar</button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function adjustStock(id, delta) {
+    const item = getItem(id);
+    if (!item) return;
+    item.qty = Math.max(0, Math.round((item.qty + delta) * 100) / 100);
+    saveState();
+    renderAll();
+    postToSheet({ action: "ajustar", itemId: id, newQty: item.qty });
+  }
+
+  function renderRecipes() {
+    const grid = document.getElementById("recipesGrid");
+    const html = state.recipes.map(r => {
+      let missingCount = 0;
+      const ingRows = r.ingredients.map(ing => {
+        const item = getItem(ing.itemId);
+        const has = item ? item.qty : 0;
+        const ok = has >= ing.qty;
+        if (!ok) missingCount++;
+        return `<li class="${ok ? "" : "ing-missing"}">
+          <span>${item ? item.name : ing.itemId}</span>
+          <span>${ing.qty} ${item ? item.unit : ""} ${ok ? "✓" : `(tem ${has})`}</span>
+        </li>`;
+      }).join("");
+
+      const statusKey = missingCount === 0 ? "ready" : (missingCount === 1 ? "missing1" : "incomplete");
+      if (recipeFilter !== "all" && recipeFilter !== statusKey) return "";
+
+      const statusBadge = missingCount === 0
+        ? `<span class="badge badge-ok">Pronta a fazer</span>`
+        : (missingCount === 1
+            ? `<span class="badge badge-warn">Falta 1 ingrediente</span>`
+            : `<span class="badge badge-danger">Faltam ${missingCount}</span>`);
+
+      const macros = calcRecipeMacros(r, 1);
+      return `
+        <div class="card recipe-card">
+          <h3>${r.code} — ${r.name}</h3>
+          <div class="recipe-meta">
+            <span class="badge badge-neutral">${r.type} · ${r.doses} dose(s)</span>
+            ${statusBadge}
+          </div>
+          <div class="macro-bar">
+            <span>~${macros.kcal} kcal/dose</span>
+            <span>P: ${macros.p}g</span>
+            <span>H: ${macros.c}g</span>
+            <span>G: ${macros.f}g</span>
+          </div>
+          <div class="macro-note">* Estimativa média; varia consoante o corte/marca.</div>
+          <ul class="ing-list">${ingRows}</ul>
+          ${r.notes ? `<p style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;">Nota: ${r.notes}</p>` : ""}
+          <button class="btn btn-primary" style="width:100%;" onclick="openCookModal('${r.code}')">Cozinhar / Substituir</button>
+        </div>
+      `;
+    }).join("");
+
+    grid.innerHTML = html || `<p style="color:var(--muted);">Nenhuma receita neste filtro.</p>`;
+  }
+
+  function openCookModal(code) {
+    activeCookRecipe = state.recipes.find(r => r.code === code);
+    if (!activeCookRecipe) return;
+    document.getElementById("cookModalTitle").textContent = `Cozinhar: ${activeCookRecipe.name}`;
+    document.getElementById("cookMultSelect").value = "1";
+    cookSubstitutions = activeCookRecipe.ingredients.map(i => ({ itemId: i.itemId, qty: i.qty }));
+    renderCookModalRows();
+    document.getElementById("cookModal").classList.add("open");
+  }
+
+  function renderCookModalRows() {
+    const mult = parseFloat(document.getElementById("cookMultSelect").value);
+    const macros = calcRecipeMacros(activeCookRecipe, mult, cookSubstitutions);
+    document.getElementById("cookMacroPreview").innerHTML = `
+      <span>~${macros.kcal} kcal/dose</span>
+      <span>P: ${macros.p}g</span>
+      <span>H: ${macros.c}g</span>
+      <span>G: ${macros.f}g</span>
+    `;
+
+    const container = document.getElementById("cookIngRows");
+    container.innerHTML = cookSubstitutions.map((sub, idx) => {
+      const options = state.stock.map(s =>
+        `<option value="${s.id}" ${s.id === sub.itemId ? "selected" : ""}>${s.name} (${s.qty} ${s.unit})</option>`
+      ).join("");
+      return `
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+          <select style="flex:1;" onchange="updateSub(${idx}, 'itemId', this.value)">${options}</select>
+          <input type="number" step="any" style="width:85px;" value="${sub.qty}" onchange="updateSub(${idx}, 'qty', this.value)" />
+          <span style="font-size:0.78rem;color:var(--muted);width:48px;">× ${mult} = <strong>${Math.round(sub.qty * mult * 10)/10}</strong></span>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function updateSub(idx, field, val) {
+    if (field === "qty") cookSubstitutions[idx].qty = parseFloat(val) || 0;
+    else cookSubstitutions[idx].itemId = val;
+    renderCookModalRows();
+  }
+
+  function confirmCook() {
+    const mult = parseFloat(document.getElementById("cookMultSelect").value);
+    const usedItems = cookSubstitutions.map(sub => ({
+      itemId: sub.itemId,
+      qtyUsed: Math.round(sub.qty * mult * 100) / 100
+    }));
+
+    usedItems.forEach(u => {
+      const item = getItem(u.itemId);
+      if (item) {
+        item.qty = Math.max(0, Math.round((item.qty - u.qtyUsed) * 100) / 100);
+      }
+    });
+
+    saveState();
+    closeModal("cookModal");
+    renderAll();
+    showToast(`Stock abatido para ${activeCookRecipe.code} (${mult}×).`);
+    postToSheet({ action: "cozinhar", items: usedItems });
+  }
+
+  function computeShoppingItems() {
+    const needed = {};
+    state.plan.forEach(entry => {
+      if (entry.done) return;
+      const r = state.recipes.find(x => x.code === entry.code);
+      if (!r) return;
+      r.ingredients.forEach(ing => {
+        needed[ing.itemId] = (needed[ing.itemId] || 0) + ing.qty * entry.mult;
+      });
+    });
+
+    const list = [];
+    state.stock.forEach(item => {
+      const req = needed[item.id] || 0;
+      const deficit = req - item.qty;
+      const belowMin = item.qty <= item.min;
+      if (deficit > 0 || belowMin) {
+        const buyQty = deficit > 0 ? deficit : (item.pack || Math.max(item.min - item.qty, 1));
+        list.push({
+          key: `stock_${item.id}`,
+          itemId: item.id,
+          name: item.name,
+          aisle: item.aisle,
+          qty: Math.round(buyQty * 10) / 10,
+          unit: item.unit,
+          isManual: false
+        });
+      }
+    });
+
+    state.manualShop.forEach((m, i) => {
+      list.push({
+        key: `manual_${i}`,
+        name: m.name,
+        aisle: m.aisle,
+        qty: m.qty,
+        unit: "un",
+        isManual: true,
+        manualIndex: i
+      });
+    });
+    return list;
+  }
+
+  function renderShopping() {
+    const sel = document.getElementById("planRecipeSelect");
+    sel.innerHTML = state.recipes.map(r => `<option value="${r.code}">${r.code} — ${r.name}</option>`).join("");
+
+    document.getElementById("planList").innerHTML = state.plan.map((p, idx) => `
+      <span class="badge badge-neutral" style="padding:5px 10px;">
+        ${p.mult}× ${p.code}
+        <a href="#" onclick="removePlan(${idx});return false;" style="color:var(--danger);margin-left:6px;text-decoration:none;">×</a>
+      </span>
+    `).join("") || `<span style="font-size:0.82rem;color:var(--muted);">Sem receitas planeadas.</span>`;
+
+    const items = computeShoppingItems();
+    const container = document.getElementById("shoppingListContainer");
+
+    const grouped = {};
+    AISLES.forEach(a => grouped[a] = []);
+    items.forEach(it => {
+      if (!grouped[it.aisle]) grouped[it.aisle] = [];
+      grouped[it.aisle].push(it);
+    });
+
+    let html = "";
+    AISLES.forEach(aisle => {
+      if (!grouped[aisle] || grouped[aisle].length === 0) return;
+      html += `<div class="aisle-section">
+        <div class="aisle-title">${aisle}</div>
+        ${grouped[aisle].map(it => {
+          const checked = state.checkedShopIds.includes(it.key);
+          return `
+            <div class="shop-item ${checked ? "checked" : ""}">
+              <label>
+                <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleShopCheck('${it.key}')" />
+                <span class="item-name"><strong>${it.name}</strong> — ${it.qty} ${it.unit}</span>
+              </label>
+              ${it.isManual ? `<button class="btn btn-sm" onclick="removeManualShop(${it.manualIndex})">×</button>` : ""}
+            </div>
+          `;
+        }).join("")}
+      </div>`;
+    });
+
+    container.innerHTML = html || `<p style="color:var(--muted);font-size:0.88rem;">Tudo em stock! Nada em falta neste momento.</p>`;
+  }
+
+  function addPlanEntry() {
+    const code = document.getElementById("planRecipeSelect").value;
+    const mult = parseFloat(document.getElementById("planMultSelect").value);
+    state.plan.push({ code, mult, done: false });
+    saveState();
+    renderShopping();
+    postToSheet({ action: "guardar_plano", plan: state.plan });
+  }
+
+  function removePlan(idx) {
+    state.plan.splice(idx, 1);
+    saveState();
+    renderShopping();
+    postToSheet({ action: "guardar_plano", plan: state.plan });
+  }
+
+  function addManualShopItem() {
+    const name = document.getElementById("manualItemName").value.trim();
+    const qty = parseFloat(document.getElementById("manualItemQty").value) || 1;
+    const aisle = document.getElementById("manualItemAisle").value;
+    if (!name) return;
+    state.manualShop.push({ name, qty, aisle });
+    document.getElementById("manualItemName").value = "";
+    document.getElementById("manualItemQty").value = "";
+    saveState();
+    renderShopping();
+  }
+
+  function removeManualShop(idx) {
+    state.manualShop.splice(idx, 1);
+    saveState();
+    renderShopping();
+  }
+
+  function toggleShopCheck(key) {
+    if (state.checkedShopIds.includes(key)) {
+      state.checkedShopIds = state.checkedShopIds.filter(k => k !== key);
+    } else {
+      state.checkedShopIds.push(key);
+    }
+    saveState();
+    renderShopping();
+  }
+
+  function restockFromCart() {
+    const items = computeShoppingItems().filter(it => state.checkedShopIds.includes(it.key));
+    if (items.length === 0) {
+      showToast("Marca primeiro os itens no carrinho!");
+      return;
+    }
+    const manualToRemove = [];
+    const sheetRestock = [];
+    items.forEach(it => {
+      if (it.itemId) {
+        const s = getItem(it.itemId);
+        if (s) s.qty = Math.round((s.qty + it.qty) * 100) / 100;
+        sheetRestock.push({ itemId: it.itemId, addQty: it.qty });
+      } else if (it.isManual) {
+        manualToRemove.push(it.manualIndex);
+      }
+    });
+    manualToRemove.sort((a,b) => b-a).forEach(idx => state.manualShop.splice(idx, 1));
+    state.checkedShopIds = [];
+    saveState();
+    renderAll();
+    showToast(`${items.length} item(ns) reabastecidos na despensa!`);
+    if (sheetRestock.length > 0) {
+      postToSheet({ action: "reabastecer", items: sheetRestock });
+    }
+  }
+
+  function openItemModal(id = "") {
+    const isEdit = Boolean(id);
+    document.getElementById("itemModalTitle").textContent = isEdit ? "Editar Item" : "Novo Item na Despensa";
+    document.getElementById("itemIdField").value = id;
+    const item = isEdit ? getItem(id) : null;
+    document.getElementById("itemName").value = item ? item.name : "";
+    document.getElementById("itemAisle").value = item ? item.aisle : AISLES[4];
+    document.getElementById("itemUnit").value = item ? item.unit : "g";
+    document.getElementById("itemQty").value = item ? item.qty : 0;
+    document.getElementById("itemMin").value = item ? item.min : 0;
+    document.getElementById("itemPack").value = item ? (item.pack || "") : "";
+    document.getElementById("itemExpiry").value = item ? (item.expiry || "") : "";
+    document.getElementById("itemKcal").value = item && item.macros ? item.macros.kcal : "";
+    document.getElementById("itemP").value = item && item.macros ? item.macros.p : "";
+    document.getElementById("itemC").value = item && item.macros ? item.macros.c : "";
+    document.getElementById("itemF").value = item && item.macros ? item.macros.f : "";
+    document.getElementById("itemModal").classList.add("open");
+  }
+
+  function saveStockItem() {
+    const existingId = document.getElementById("itemIdField").value;
+    const name = document.getElementById("itemName").value.trim();
+    if (!name) return;
+    const id = existingId || name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_");
+    const kcal = parseFloat(document.getElementById("itemKcal").value);
+    const data = {
+      id,
+      name,
+      aisle: document.getElementById("itemAisle").value,
+      unit: document.getElementById("itemUnit").value,
+      qty: parseFloat(document.getElementById("itemQty").value) || 0,
+      min: parseFloat(document.getElementById("itemMin").value) || 0,
+      pack: parseFloat(document.getElementById("itemPack").value) || 0,
+      expiry: document.getElementById("itemExpiry").value,
+      macros: !isNaN(kcal) ? {
+        kcal,
+        p: parseFloat(document.getElementById("itemP").value) || 0,
+        c: parseFloat(document.getElementById("itemC").value) || 0,
+        f: parseFloat(document.getElementById("itemF").value) || 0
+      } : null,
+      notes: ""
+    };
+    if (existingId) {
+      const idx = state.stock.findIndex(i => i.id === existingId);
+      if (idx > -1) state.stock[idx] = data;
+    } else {
+      state.stock.push(data);
+    }
+    saveState();
+    closeModal("itemModal");
+    renderAll();
+    showToast("Item guardado.");
+    postToSheet({ action: "guardar_item", item: data });
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+
+  function saveGasUrl() {
+    state.gasUrl = document.getElementById("gasUrlInput").value.trim();
+    saveState();
+    syncFromSheet();
+  }
+
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "despensa_backup.json";
+    a.click();
+  }
+
+  function importBackup(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        state = JSON.parse(reader.result);
+        saveState();
+        renderAll();
+        showToast("Backup importado!");
+      } catch {
+        showToast("Ficheiro JSON inválido.");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function resetDemoData() {
+    if (!confirm("Repor todos os dados locais para o exemplo inicial?")) return;
+    state = structuredClone(DEFAULT_DATA);
+    saveState();
+    renderAll();
+    showToast("Dados de teste repostos.");
+  }
+
+  // Init dropdowns & events
+  const aisleOptions = AISLES.map(a => `<option value="${a}">${a}</option>`).join("");
+  document.getElementById("itemAisle").innerHTML = aisleOptions;
+  document.getElementById("manualItemAisle").innerHTML = aisleOptions;
+
+  document.querySelectorAll("nav.tabs button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+    });
+  });
+
+  document.querySelectorAll("#stockFilters button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#stockFilters button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      stockFilter = btn.dataset.filter;
+      renderStock();
+    });
+  });
+
+  document.querySelectorAll("#recipeFilters button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#recipeFilters button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      recipeFilter = btn.dataset.rfilter;
+      renderRecipes();
+    });
+  });
+
+  renderAll();
+  syncFromSheet();
+</script>
+</body>
+</html>
